@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaPulse — Smart Hydration</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #050508;
+    --deep: #0a0a12;
+    --card: #0f0f1a;
+    --border: #1e1e30;
+    --cyan: #00f5d4;
+    --blue: #0066ff;
+    --pink: #ff2d6f;
+    --white: #f0f0f8;
+    --muted: #6666aa;
+    --grad: linear-gradient(135deg, var(--cyan), var(--blue));
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    background: rgba(5,5,8,0.7);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 3px;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .nav-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .nav-cta {
+    background: var(--cyan);
+    color: var(--black);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,245,212,0.4); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,102,255,0.15) 0%, transparent 70%);
+    top: 50%; left: 55%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: pulse-glow 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--cyan);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4.5rem, 8vw, 7.5rem);
+    line-height: 0.92;
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero-title span {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: #9999cc;
+    line-height: 1.7;
+    max-width: 460px;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-btns {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .btn-primary {
+    background: var(--grad);
+    color: var(--black);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: none;
+    padding: 0.9rem 2rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,245,212,0.35); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--white);
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    padding: 0.9rem 2rem;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  /* BOTTLE VISUAL */
+  .hero-visual {
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    opacity: 0;
+    animation: fadeIn 1.2s 0.5s forwards;
+  }
+
+  .bottle-wrap {
+    position: relative;
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-20px) rotate(2deg); }
+  }
+
+  .bottle-img {
+    width: 280px;
+    height: 480px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* SVG Bottle */
+  .bottle-svg {
+    width: 220px;
+    filter: drop-shadow(0 0 40px rgba(0,245,212,0.3)) drop-shadow(0 0 80px rgba(0,102,255,0.2));
+  }
+
+  .bottle-ring {
+    position: absolute;
+    width: 300px; height: 300px;
+    border: 1px solid rgba(0,245,212,0.15);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: spin 20s linear infinite;
+  }
+  .bottle-ring:nth-child(2) {
+    width: 370px; height: 370px;
+    border-color: rgba(0,102,255,0.1);
+    animation-direction: reverse;
+    animation-duration: 30s;
+  }
+
+  @keyframes spin { from { transform: translate(-50%,-50%) rotate(0); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+  .stat-pill {
+    position: absolute;
+    background: var(--card);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    padding: 0.6rem 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .stat-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+  .stat-pill:nth-child(3) { top: 20%; left: -40px; animation: float 5s 1s ease-in-out infinite; }
+  .stat-pill:nth-child(4) { bottom: 25%; right: -50px; animation: float 5s 2s ease-in-out infinite; }
+  .stat-pill:nth-child(5) { bottom: 10%; left: 10px; animation: float 5s 0.5s ease-in-out infinite; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ─── SECTIONS ─── */
+  section { padding: 6rem 4rem; }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--cyan);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+    line-height: 1;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 540px;
+    margin-bottom: 3rem;
+    font-weight: 300;
+  }
+
+  /* ─── PROBLEM / SOLUTION ─── */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 3rem;
+  }
+
+  .prob-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    transition: border-color 0.3s;
+  }
+  .prob-card:hover { border-color: rgba(0,245,212,0.4); }
+
+  .prob-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--border);
+    margin-bottom: 1rem;
+    transition: color 0.3s;
+  }
+  .prob-card:hover .prob-number { color: var(--cyan); }
+
+  .prob-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .prob-text { color: var(--muted); font-size: 0.9rem; line-height: 1.6; font-weight: 300; }
+
+  /* ─── FEATURES ─── */
+  .features-bg {
+    background: var(--deep);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    margin-top: 3rem;
+  }
+
+  .feat-card {
+    background: var(--black);
+    padding: 2.5rem;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+  .feat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--grad);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .feat-card:hover::before { transform: scaleX(1); }
+  .feat-card:hover { transform: translateY(-4px); }
+
+  .feat-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+
+  .feat-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.6rem; }
+  .feat-text { color: var(--muted); font-size: 0.88rem; line-height: 1.6; font-weight: 300; }
+
+  /* ─── MARKET DATA ─── */
+  .market-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    margin-top: 3rem;
+  }
+
+  .market-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+  }
+
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .stat-label { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+
+  .market-text h3 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 1px; margin-bottom: 1rem; }
+  .market-text p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; font-weight: 300; margin-bottom: 1rem; }
+
+  .market-bar { margin-top: 2rem; }
+  .bar-row { margin-bottom: 1.2rem; }
+  .bar-label { display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--muted); margin-bottom: 0.4rem; }
+  .bar-track { background: var(--border); height: 4px; border-radius: 0; overflow: hidden; }
+  .bar-fill {
+    height: 100%;
+    background: var(--grad);
+    border-radius: 0;
+    animation: barGrow 1.5s ease-out forwards;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  @keyframes barGrow { to { transform: scaleX(1); } }
+
+  /* ─── PRICING ─── */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    margin-top: 3rem;
+  }
+
+  .price-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    position: relative;
+    transition: transform 0.3s;
+  }
+  .price-card.featured {
+    border-color: var(--cyan);
+    background: rgba(0,245,212,0.03);
+  }
+  .price-card.featured::after {
+    content: '★ POPULAR';
+    position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+    background: var(--cyan);
+    color: var(--black);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 0.3rem 1rem;
+  }
+  .price-card:hover { transform: translateY(-5px); }
+
+  .price-tier { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 1rem; }
+  .price-val { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; line-height: 1; margin-bottom: 0.3rem; }
+  .price-val span { font-size: 1.5rem; color: var(--muted); }
+  .price-period { font-size: 0.8rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .price-features { list-style: none; margin-bottom: 2rem; }
+  .price-features li { padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; color: #9999cc; display: flex; gap: 0.5rem; }
+  .price-features li::before { content: '→'; color: var(--cyan); font-family: 'Space Mono', monospace; }
+
+  /* ─── TEAM ─── */
+  .team-section { background: var(--deep); border-top: 1px solid var(--border); }
+
+  .team-card {
+    background: var(--black);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+  }
+  .team-avatar {
+    width: 80px; height: 80px;
+    background: var(--grad);
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    color: var(--black);
+  }
+  .team-name { font-weight: 600; margin-bottom: 0.2rem; }
+  .team-role { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--cyan); letter-spacing: 2px; text-transform: uppercase; }
+
+  .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5px; margin-top: 3rem; }
+
+  /* ─── HIGHLIGHT BOX ─── */
+  .highlight-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--cyan);
+    padding: 1.5rem 2rem;
+    margin: 1.5rem 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #b0b0d0;
+    font-style: italic;
+  }
+
+  /* ─── CTA FOOTER ─── */
+  .cta-section {
+    text-align: center;
+    padding: 8rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(0,245,212,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-section .section-title { font-size: clamp(3rem, 6vw, 5.5rem); }
+  .cta-section p { color: var(--muted); max-width: 500px; margin: 1rem auto 2.5rem; font-size: 1rem; line-height: 1.7; font-weight: 300; }
+
+  /* ─── FOOTER BAR ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 4rem;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* ─── SCROLL ANIMATIONS ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s, transform 0.7s;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── TICKER ─── */
+  .ticker-wrap {
+    background: var(--cyan);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 0.7rem 0;
+  }
+  .ticker-inner {
+    display: inline-block;
+    animation: ticker 20s linear infinite;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--black);
+    font-weight: 700;
+  }
+  @keyframes ticker { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .hero { grid-template-columns: 1fr; padding: 8rem 1.5rem 3rem; }
+    .hero-visual { margin-top: 2rem; }
+    section { padding: 4rem 1.5rem; }
+    .problem-grid, .features-grid, .pricing-grid, .team-grid { grid-template-columns: 1fr; }
+    .market-row { grid-template-columns: 1fr; gap: 2rem; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">AquaPulse</div>
+  <div class="nav-badge">Clasa 10 C · Mirsolea Luca Andrei</div>
+  <button class="nav-cta">Cumpără Acum</button>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker-wrap" style="margin-top:0; position:fixed; top:65px; left:0; right:0; z-index:99;">
+  <div class="ticker-inner">
+    SMART HYDRATION · MONITORIZARE ÎN TIMP REAL · TEMPERATURA PRECISĂ · REMINDER AUTOMAT · APP INTEGRAT ·
+    SMART HYDRATION · MONITORIZARE ÎN TIMP REAL · TEMPERATURA PRECISĂ · REMINDER AUTOMAT · APP INTEGRAT ·
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero" style="margin-top: 2rem;">
+  <div class="hero-glow"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">// Lansat 2025 · Produs inovativ</div>
+    <h1 class="hero-title">
+      Hidratare<br>
+      <span>inteligentă</span><br>
+      Viitor real.
+    </h1>
+    <p class="hero-sub">
+      AquaPulse este sticla de apă smart care îți monitorizează hidratarea, temperatura băuturii și îți trimite remindere personalizate — direct din încheietura mâinii.
+    </p>
+    <div class="hero-btns">
+      <button class="btn-primary">Comandă · 149 lei</button>
+      <button class="btn-ghost">Vezi Demo →</button>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="bottle-wrap">
+      <div class="bottle-ring"></div>
+      <div class="bottle-ring"></div>
+
+      <!-- STAT PILLS -->
+      <div class="stat-pill">
+        <div class="dot"></div>
+        TEMP: 7.2°C
+      </div>
+      <div class="stat-pill">
+        <div class="dot" style="background:var(--pink); box-shadow: 0 0 8px var(--pink);"></div>
+        HIDRATARE: 68%
+      </div>
+      <div class="stat-pill">
+        <div class="dot" style="background:var(--blue); box-shadow: 0 0 8px var(--blue);"></div>
+        NEXT: 12 min
+      </div>
+
+      <!-- SVG BOTTLE -->
+      <div class="bottle-img">
+        <svg class="bottle-svg" viewBox="0 0 160 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0a0a1a"/>
+              <stop offset="100%" stop-color="#0f0f22"/>
+            </linearGradient>
+            <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#00f5d4"/>
+              <stop offset="100%" stop-color="#0066ff"/>
+            </linearGradient>
+            <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#00f5d4" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#0066ff" stop-opacity="0.2"/>
+            </linearGradient>
+            <linearGradient id="shineGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="white" stop-opacity="0.08"/>
+              <stop offset="50%" stop-color="white" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="white" stop-opacity="0.02"/>
+            </linearGradient>
+            <clipPath id="bottleClip">
+              <path d="M55 55 L45 80 Q30 100 30 140 L30 340 Q30 370 80 370 Q130 370 130 340 L130 140 Q130 100 115 80 L105 55 Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- CAP -->
+          <rect x="60" y="20" width="40" height="38" rx="6" fill="#111122" stroke="#00f5d4" stroke-width="1.5"/>
+          <rect x="65" y="14" width="30" height="12" rx="4" fill="#0a0a1a" stroke="#00f5d4" stroke-width="1"/>
+          <!-- Cap detail -->
+          <rect x="68" y="26" width="24" height="2" rx="1" fill="#00f5d4" opacity="0.4"/>
+          <rect x="68" y="32" width="24" height="2" rx="1" fill="#00f5d4" opacity="0.4"/>
+          <rect x="68" y="38" width="24" height="2" rx="1" fill="#00f5d4" opacity="0.4"/>
+
+          <!-- NECK -->
+          <path d="M55 55 L45 80 L115 80 L105 55 Z" fill="#0d0d1e" stroke="#1e1e30" stroke-width="1"/>
+          
+          <!-- BODY -->
+          <path d="M45 80 Q30 100 30 140 L30 340 Q30 370 80 370 Q130 370 130 340 L130 140 Q130 100 115 80 Z" fill="url(#bodyGrad)" stroke="#1e1e30" stroke-width="1.5"/>
+
+          <!-- WATER LEVEL -->
+          <g clip-path="url(#bottleClip)">
+            <rect x="30" y="220" width="100" height="150" fill="url(#waterGrad)"/>
+            <!-- Water waves -->
+            <path d="M30 222 Q50 218 70 222 Q90 226 110 222 Q120 220 130 222" stroke="#00f5d4" stroke-width="1.5" stroke-opacity="0.5" fill="none">
+              <animateTransform attributeName="transform" type="translate" values="0,0; -20,0; 0,0" dur="3s" repeatCount="indefinite"/>
+            </path>
+          </g>
+
+          <!-- SHINE -->
+          <path d="M45 80 Q30 100 30 140 L30 340 Q30 370 80 370 Q130 370 130 340 L130 140 Q130 100 115 80 Z" fill="url(#shineGrad)"/>
+
+          <!-- ACCENT STRIPE -->
+          <rect x="30" y="155" width="100" height="3" fill="url(#accentGrad)" opacity="0.9"/>
+          <rect x="30" y="165" width="100" height="1" fill="url(#accentGrad)" opacity="0.4"/>
+
+          <!-- LED RING -->
+          <ellipse cx="80" cy="158" rx="50" ry="4" stroke="url(#accentGrad)" stroke-width="2" fill="none" opacity="0.7">
+            <animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite"/>
+          </ellipse>
+
+          <!-- SCREEN / DISPLAY -->
+          <rect x="50" y="190" width="60" height="35" rx="4" fill="#060610" stroke="#1e1e30" stroke-width="1"/>
+          <text x="80" y="203" font-family="monospace" font-size="6" fill="#00f5d4" text-anchor="middle">7.2°C</text>
+          <text x="80" y="213" font-family="monospace" font-size="5" fill="#6666aa" text-anchor="middle">TEMPERATURE</text>
+          <rect x="54" y="218" width="20" height="3" rx="1" fill="#0066ff" opacity="0.6"/>
+          <rect x="54" y="218" width="52" height="3" rx="1" fill="#1e1e30"/>
+          <rect x="54" y="218" width="36" height="3" rx="1" fill="url(#accentGrad)" opacity="0.8"/>
+
+          <!-- LOGO TEXT -->
+          <text x="80" y="295" font-family="serif" font-size="10" fill="#2a2a4a" text-anchor="middle" letter-spacing="3">AQUAPULSE</text>
+
+          <!-- BOTTOM ACCENT -->
+          <ellipse cx="80" cy="360" rx="40" ry="5" fill="url(#accentGrad)" opacity="0.15"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="reveal">
+  <div class="section-label">// 01 · Problema</div>
+  <h2 class="section-title">Ce problemă<br>rezolvăm?</h2>
+  <p class="section-desc">75% din români nu consumă suficientă apă zilnic. Nu din lene — ci pentru că nu există un sistem care să îi reamintească și să monitorizeze.</p>
+
+  <div class="highlight-box">
+    „Deshidratarea ușoară (chiar și 1–2%) scade concentrarea cu până la 30% și afectează performanța fizică în mod direct." — Sursa: Institutul Național de Sănătate Publică
+  </div>
+
+  <div class="problem-grid">
+    <div class="prob-card">
+      <div class="prob-number">01</div>
+      <div class="prob-title">Uităm să bem apă</div>
+      <div class="prob-text">Zilele aglomerate ne fac să ignorăm nevoile de bază. Nu există un sistem natural de reminder integrat în obiectele pe care le folosim.</div>
+    </div>
+    <div class="prob-card">
+      <div class="prob-number">02</div>
+      <div class="prob-title">Nu știm cât am băut</div>
+      <div class="prob-text">Fără monitorizare, consumul de apă rămâne o estimare. Prea mult sau prea puțin — ambele afectează sănătatea.</div>
+    </div>
+    <div class="prob-card">
+      <div class="prob-number">03</div>
+      <div class="prob-title">Temperatura contează</div>
+      <div class="prob-text">Apa prea rece sau prea caldă afectează absorbția și confortul. Nicio sticlă obișnuită nu îți spune temperatura în timp real.</div>
+    </div>
+    <div class="prob-card">
+      <div class="prob-number">04</div>
+      <div class="prob-title">Aplicații separate = abandon</div>
+      <div class="prob-text">Aplicațiile de tracking existente necesită input manual constant. Rata de abandon după 2 săptămâni: 85%.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION / FEATURES -->
+<section class="features-bg reveal">
+  <div class="section-label">// 02 · Soluția</div>
+  <h2 class="section-title">AquaPulse.<br>Pur și simplu.</h2>
+  <p class="section-desc">O sticlă de apă cu senzori integrați, ecran LED, sincronizare Bluetooth și algoritm de hidratare personalizat. Fără complicații.</p>
+
+  <div class="features-grid">
+    <div class="feat-card">
+      <span class="feat-icon">🌡️</span>
+      <div class="feat-title">Senzor de Temperatură</div>
+      <div class="feat-text">Afișaj LED integrat. Știi exact la ce temperatură e apa ta, în timp real. Precizie ±0.2°C.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">💧</span>
+      <div class="feat-title">Tracking Automat</div>
+      <div class="feat-text">Senzorul de flux intern numără fiecare înghițitură. Fără input manual, fără aplicații suplimentare.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">⌚</span>
+      <div class="feat-title">Sincronizare Wearable</div>
+      <div class="feat-text">Se conectează automat cu Apple Watch, Garmin sau orice smartband via Bluetooth 5.2.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🔔</span>
+      <div class="feat-title">Reminder Inteligent</div>
+      <div class="feat-text">Algoritmul îți calculează intervalele optime de hidratare în funcție de activitate, temperatură externă și greutate.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🔋</span>
+      <div class="feat-title">Baterie 30 de Zile</div>
+      <div class="feat-text">Consum ultra-eficient. O singură încărcare prin USB-C durează o lună întreagă de utilizare normală.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">♻️</span>
+      <div class="feat-title">Sustenabil 100%</div>
+      <div class="feat-text">Corp din oțel inoxidabil food-grade reciclat. Zero plastic. Carbon footprint negativ față de alternativele PET.</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section class="reveal">
+  <div class="section-label">// 03 · Piața Țintă</div>
+  <h2 class="section-title">Cine cumpără<br>AquaPulse?</h2>
+
+  <div class="market-row">
+    <div class="market-stats">
+      <div class="stat-box">
+        <div class="stat-value">2.4B$</div>
+        <div class="stat-label">Piața globală smart bottles</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">34%</div>
+        <div class="stat-label">Creștere anuală (CAGR)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">18-35</div>
+        <div class="stat-label">Vârsta publicului primar</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">72%</div>
+        <div class="stat-label">Dispuși să plătească extra</div>
+      </div>
+    </div>
+
+    <div class="market-text">
+      <h3>Segmentele noastre principale</h3>
+      <p>Targetăm 3 segmente clare cu potențial de conversie ridicat, validate prin sondaje online (n=340 respondenți, România, 2024).</p>
+
+      <div class="market-bar">
+        <div class="bar-row">
+          <div class="bar-label"><span>Studenți & Tineri Profesioniști</span><span>42%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:42%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Sportivi & Fitness Enthusiasts</span><span>35%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:35%; animation-delay:0.3s"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Părinți conștiincioși (pt. copii)</span><span>23%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:23%; animation-delay:0.6s"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="features-bg reveal">
+  <div class="section-label">// 04 · Prețuri & Pachete</div>
+  <h2 class="section-title">Simplu,<br>transparent.</h2>
+  <p class="section-desc">Fără abonamente ascunse. Aplicația mobilă e gratuită pentru toți cumpărătorii.</p>
+
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-tier">Starter</div>
+      <div class="price-val">149 <span>lei</span></div>
+      <div class="price-period">plată unică · livrare gratuită</div>
+      <ul class="price-features">
+        <li>Sticlă AquaPulse 500ml</li>
+        <li>Senzor temperatură</li>
+        <li>App mobil gratuit</li>
+        <li>Garanție 12 luni</li>
+      </ul>
+      <button class="btn-ghost" style="width:100%">Alege Starter</button>
+    </div>
+
+    <div class="price-card featured">
+      <div class="price-tier">Pro</div>
+      <div class="price-val">219 <span>lei</span></div>
+      <div class="price-period">plată unică · livrare prioritară</div>
+      <ul class="price-features">
+        <li>Sticlă AquaPulse 750ml</li>
+        <li>Tracking automat complet</li>
+        <li>Sincronizare wearable</li>
+        <li>Analize săptămânale AI</li>
+        <li>Garanție 24 luni</li>
+      </ul>
+      <button class="btn-primary" style="width:100%">Alege Pro</button>
+    </div>
+
+    <div class="price-card">
+      <div class="price-tier">Family Pack</div>
+      <div class="price-val">549 <span>lei</span></div>
+      <div class="price-period">3 sticle · economie 30%</div>
+      <ul class="price-features">
+        <li>3× AquaPulse Pro 750ml</li>
+        <li>Dashboard familie comun</li>
+        <li>Profil copii (mod special)</li>
+        <li>Suport prioritar</li>
+        <li>Garanție 24 luni × 3</li>
+      </ul>
+      <button class="btn-ghost" style="width:100%">Alege Family</button>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="team-section reveal">
+  <div style="padding: 0;">
+    <div class="section-label">// 05 · Echipa Fondatoare</div>
+    <h2 class="section-title">Oamenii din spate.</h2>
+    <p class="section-desc">O echipă tânără, motivată, cu expertiză complementară în tech, design și business.</p>
+
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">ML</div>
+        <div class="team-name">Mirsolea Luca Andrei</div>
+        <div class="team-role">CEO & Co-Founder</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">AI</div>
+        <div class="team-name">Andrei Ionescu</div>
+        <div class="team-role">CTO & Hardware Lead</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">MP</div>
+        <div class="team-name">Maria Popa</div>
+        <div class="team-role">UX & Product Design</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">RD</div>
+        <div class="team-name">Radu Dănilă</div>
+        <div class="team-role">Sales & Growth</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section reveal">
+  <div class="cta-glow"></div>
+  <div class="section-label">// Nu mai aștepta</div>
+  <h2 class="section-title">Hidratează-te<br><span style="background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">inteligent.</span></h2>
+  <p>AquaPulse nu e o sticlă. E un obicei. Primul pas spre o versiune mai sănătoasă a ta — fără efort extra.</p>
+  <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+    <button class="btn-primary">Comandă acum · 149 lei</button>
+    <button class="btn-ghost">Descarcă pitch deck →</button>
+  </div>
+
+  <!-- METRICS ROW -->
+  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:2px; max-width:600px; margin:4rem auto 0; text-align:center;">
+    <div style="padding:1.5rem; border:1px solid var(--border); background:var(--card);">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:2.5rem; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">30+</div>
+      <div style="font-family:'Space Mono',monospace; font-size:0.6rem; color:var(--muted); letter-spacing:2px;">ZILE BATERIE</div>
+    </div>
+    <div style="padding:1.5rem; border:1px solid var(--border); background:var(--card);">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:2.5rem; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">±0.2°</div>
+      <div style="font-family:'Space Mono',monospace; font-size:0.6rem; color:var(--muted); letter-spacing:2px;">PRECIZIE TEMP</div>
+    </div>
+    <div style="padding:1.5rem; border:1px solid var(--border); background:var(--card);">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:2.5rem; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">100%</div>
+      <div style="font-family:'Space Mono',monospace; font-size:0.6rem; color:var(--muted); letter-spacing:2px;">OȚEL RECICLAT</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2025 AquaPulse SRL · Toate drepturile rezervate</div>
+  <div>Prezentare realizată de Mirsolea Luca Andrei · Clasa 10 C · Educație Antreprenorială</div>
+  <div>contact@aquapulse.ro</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => observer.observe(r));
+
+  // Smooth button interactions
+  document.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      const ripple = document.createElement('span');
+      const rect = btn.getBoundingClientRect();
+      ripple.style.cssText = `
+        position:absolute; width:4px; height:4px;
+        background:rgba(255,255,255,0.5); border-radius:50%;
+        left:${e.clientX - rect.left}px; top:${e.clientY - rect.top}px;
+        transform:scale(0); animation:ripple 0.4s ease-out forwards;
+        pointer-events:none;
+      `;
+      if (btn.style.position !== 'relative') btn.style.position = 'relative';
+      btn.style.overflow = 'hidden';
+      btn.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 400);
+    });
+  });
+
+  const style = document.createElement('style');
+  style.textContent = `@keyframes ripple { to { transform:scale(30); opacity:0; } }`;
+  document.head.appendChild(style);
+</script>
+</body>
+</html>
